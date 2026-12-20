@@ -3639,9 +3639,94 @@ function createGregStream() {
    TYPEWRITER
    ======================================================== */
 
-async function typeText(element, text) {
-  // Streaming already provides a natural cadence. Render each chunk immediately.
-  element.textContent += text;
+async function typeText(
+  element,
+  text,
+  delay = 5
+) {
+  if (window.gregPrefs?.motion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    element.textContent += String(text);
+    return;
+  }
+  const node = document.createTextNode("");
+  element.appendChild(node);
+
+  const chars =
+    Array.from(
+      String(text)
+    );
+
+
+  for (
+    let i = 0;
+    i < chars.length;
+    i++
+  ) {
+
+    if (window.gregRun?.stopping) {
+      node.appendData(chars.slice(i).join(""));
+      return;
+    }
+    const ch =
+      chars[i];
+
+
+    node.appendData(ch);
+
+
+    let wait =
+      delay;
+
+
+    if (
+      ch === " "
+    ) {
+
+      wait +=
+        10;
+
+    } else if (
+      ch === ","
+    ) {
+
+      wait +=
+        40;
+
+    } else if (
+      ch === "."
+    ) {
+
+      wait +=
+        80;
+
+    } else if (
+      ch === "!"
+    ) {
+
+      wait +=
+        90;
+
+    } else if (
+      ch === "?"
+    ) {
+
+      wait +=
+        90;
+
+    } else if (
+      ch === "\n"
+    ) {
+
+      wait +=
+        120;
+
+    }
+
+
+    await sleep(wait / 2);
+
+  }
+
 }
 
 function createCodeBlock(
