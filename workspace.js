@@ -361,19 +361,57 @@
   window.addEventListener("popstate", () => showRoute(routeFromLocation(), false));
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); root.classList.remove("mobile-open"); } });
   function setupShowcase() {
-    const home = $("homeScreen"), progress = home.querySelector(".showcase-progress span");
-    const sections = [...home.querySelectorAll(".reveal")];
-    const hero = home.querySelector(".showcase-hero");
-    let wheelDistance = 0, lastWheel = 0, touchY = null, touchAtEnd = false;
+    const home = $("homeScreen"), hero = home.querySelector(".studio-hero");
+    const art = hero.querySelector(".studio-sculpture");
+    const progress = home.querySelector(".showcase-progress span");
+    const tabs = [...home.querySelectorAll("[data-cap]")];
+    function selectTab(tab, focus = false) {
+      tabs.forEach(item => {
+        const selected = item === tab;
+        item.setAttribute("aria-selected", String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        $("panel-" + item.dataset.cap).hidden = !selected;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", event => {
+        let next;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index + tabs.length - 1) % tabs.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = tabs.length - 1;
+        else return;
+        event.preventDefault(); selectTab(tabs[next], true);
+      });
+    });
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => entry.target.classList.toggle("in-view", entry.isIntersecting));
+      }, {root:home, threshold:0.06});
+      home.querySelectorAll(".studio-reveal").forEach(section => observer.observe(section));
+      home.classList.add("studio-ready");
+    }
+    let frame = 0, distance = 0, lastWheel = 0, touchY = null, touchAtEnd = false;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const canAnimate = () => !reduced.matches && prefs.motion !== "off" &&
+      document.documentElement.dataset.performance !== "low";
     const atEnd = () => home.scrollHeight - home.clientHeight - home.scrollTop <= 3;
     const canContinue = () => route === "home" && atEnd() && performance.now() - routeEnteredAt > 700;
+    function updateProgress() {
+      frame = 0;
+      const range = home.scrollHeight - home.clientHeight;
+      progress.style.transform = "scaleX(" + (range > 0 ? Math.min(1, home.scrollTop / range) : 0) + ")";
+    }
+    home.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(updateProgress); }, {passive:true});
     home.addEventListener("wheel", event => {
-      if (event.ctrlKey || event.deltaY <= 0 || !canContinue()) { wheelDistance = 0; return; }
+      if (event.ctrlKey || event.deltaY <= 0 || !canContinue()) { distance = 0; return; }
       const now = performance.now();
-      if (now - lastWheel > 500) wheelDistance = 0;
+      if (now - lastWheel > 500) distance = 0;
       lastWheel = now;
-      wheelDistance += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? home.clientHeight : 1);
-      if (wheelDistance >= 160) { wheelDistance = 0; showRoute("explore"); }
+      distance += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? home.clientHeight : 1);
+      if (distance >= 160) { distance = 0; showRoute("explore"); }
     }, {passive:true});
     home.addEventListener("touchstart", event => {
       touchY = event.touches[0]?.clientY ?? null; touchAtEnd = canContinue();
@@ -385,100 +423,23 @@
     }, {passive:true});
     document.addEventListener("keydown", event => {
       if ((event.key === "PageDown" || event.key === "ArrowDown") && canContinue() &&
+          !event.target.closest("button,a,input,textarea,select,[role=tab]") &&
           !event.altKey && !event.ctrlKey && !event.metaKey && !document.querySelector("dialog[open]")) {
         event.preventDefault(); showRoute("explore");
       }
     });
-
-    const textBlocks = [...home.querySelectorAll(".hero-text h1, .hero-text p, .showcase-intro h2, .showcase-intro p, .feature-copy .feature-number, .feature-copy h3, .feature-copy p, .showcase-end h2")];
-    const counters = new Map();
-    textBlocks.forEach(block => {
-      const group = block.closest(".feature-copy, .showcase-intro, .hero-text, .showcase-end") || block;
-      let index = counters.get(group) || 0;
-      const words = block.textContent.split(/(\s+)/);
-      const nodes = words.map(word => {
-        if (!word || /^\s+$/.test(word)) return document.createTextNode(word);
-        const span = document.createElement("span");
-        span.className = "word"; span.textContent = word;
-        span.style.setProperty("--word-delay", Math.min(index++ * 24, 560) + "ms");
-        return span;
-      });
-      counters.set(group, index); block.replaceChildren(...nodes);
-    });
-    home.classList.add("words-ready");
-
-    const scenes = [...home.querySelectorAll(".feature-row")].map(element => ({element, value:0}));
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          entry.target.classList.toggle("in-view", entry.isIntersecting);
-        });
-      }, {root:home, rootMargin:"0px", threshold:0.01});
-      home.classList.add("reveal-ready");
-      sections.forEach(section => observer.observe(section));
-      const visibility = new IntersectionObserver(entries => {
-        entries.forEach(entry => entry.target.classList.toggle("scene-visible", entry.isIntersecting));
-      }, {root:home, rootMargin:"100px 0px", threshold:0});
-      [hero, ...home.querySelectorAll(".feature-row")].forEach(scene => visibility.observe(scene));
-    } else {
-      sections.forEach(section => section.classList.add("in-view"));
-    }
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, pointerX = 0, pointerY = 0, x = 0, y = 0, heroValue = 0;
-    const clamp = n => Math.max(-1, Math.min(1, n));
-    function schedule() { if (!frame) frame = requestAnimationFrame(tick); }
-    function tick() {
-      frame = 0;
-      if (!home.clientHeight) return;
-      const range = home.scrollHeight - home.clientHeight;
-      progress.style.transform = "scaleX(" + (range > 0 ? Math.min(1, home.scrollTop / range) : 0) + ")";
-      if (document.documentElement.dataset.performance === "low" || reduced.matches || window.gregPrefs?.motion === "off") return;
-      const strength = reduced.matches || window.gregPrefs?.motion === "off" ? 0 :
-        window.gregPrefs?.motion === "gentle" ? 0.45 : 1;
-      const heroTarget = Math.min(1, home.scrollTop / Math.max(1, hero.offsetHeight));
-      const center = home.getBoundingClientRect().top + home.clientHeight * 0.5;
-      const targets = scenes.map(scene => {
-        const rect = scene.element.getBoundingClientRect();
-        return clamp((rect.top + rect.height * 0.5 - center) / Math.max(1, home.clientHeight * 0.5));
-      });
-      let moving = false;
-      const approach = (value, target) => {
-        const next = value + (target - value) * 0.14;
-        if (Math.abs(next - target) < 0.001) return target;
-        moving = true; return next;
-      };
-      heroValue = approach(heroValue, heroTarget);
-      x = approach(x, pointerX); y = approach(y, pointerY);
-      hero.style.setProperty("--hero-shift", (-heroValue * 45 * strength).toFixed(2) + "px");
-      hero.style.setProperty("--hero-scale", (1 + heroValue * 0.12 * strength).toFixed(4));
-      hero.style.setProperty("--text-shift", (-heroValue * 22 * strength).toFixed(2) + "px");
-      hero.style.setProperty("--pointer-x", (x * 9 * strength).toFixed(2) + "px");
-      hero.style.setProperty("--pointer-y", (y * 9 * strength).toFixed(2) + "px");
-      hero.style.setProperty("--land-rotate", (x * 2 * strength).toFixed(2) + "deg");
-      scenes.forEach((scene, i) => {
-        scene.value = approach(scene.value, targets[i]);
-        const v = scene.value * strength;
-        scene.element.style.setProperty("--art-shift", (v * 18).toFixed(2) + "px");
-        scene.element.style.setProperty("--copy-shift", (-v * 9).toFixed(2) + "px");
-        scene.element.style.setProperty("--art-scale", (1 - Math.abs(v) * 0.035).toFixed(4));
-        scene.element.style.setProperty("--art-crop", (Math.max(0, v) * 5).toFixed(2) + "%");
-      });
-      if (moving) schedule();
-    }
-    home.addEventListener("scroll", schedule, {passive:true});
     hero.addEventListener("pointermove", event => {
-      if (event.pointerType !== "mouse" || document.documentElement.dataset.performance === "low" || reduced.matches || window.gregPrefs?.motion === "off") return;
-      const rect = hero.getBoundingClientRect();
-      pointerX = clamp((event.clientX - rect.left) / rect.width * 2 - 1);
-      pointerY = clamp((event.clientY - rect.top) / rect.height * 2 - 1);
-      schedule();
+      if (event.pointerType !== "mouse" || !canAnimate()) return;
+      const r = hero.getBoundingClientRect();
+      art.style.setProperty("--studio-x", ((event.clientX - r.left) / r.width * 2 - 1) * 9 + "px");
+      art.style.setProperty("--studio-y", ((event.clientY - r.top) / r.height * 2 - 1) * 9 + "px");
     }, {passive:true});
-    hero.addEventListener("pointerleave", () => { pointerX = pointerY = 0; if (document.documentElement.dataset.performance !== "low") schedule(); });
-    window.addEventListener("resize", schedule);
-    window.addEventListener("greg:home", schedule);
-    window.addEventListener("greg:motion", schedule);
-    reduced.addEventListener("change", schedule);
-    schedule();
+    hero.addEventListener("pointerleave", () => {
+      art.style.setProperty("--studio-x", "0px"); art.style.setProperty("--studio-y", "0px");
+    });
+    window.addEventListener("resize", updateProgress);
+    window.addEventListener("greg:home", updateProgress);
+    updateProgress();
   }
   if (location.protocol === "file:") {
     document.querySelectorAll("[data-route]").forEach(link => { link.href = routeUrl(link.dataset.route); });
