@@ -602,3 +602,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 /* Composer menus use the workspace theme and remain visible over the composer. */
 .composer .pop-menu { opacity:0; visibility:hidden; pointer-events:none; }
 .composer .pop-menu.open { display:block; opacity:1; visibility:visible; pointer-events:auto; transform:none; z-index:30; }
+
+/* The workspace composer is in normal flow and must receive pointer input. */
+.composer-area { pointer-events:auto; }
