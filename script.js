@@ -1,4 +1,6 @@
 const API_URL = "https://replica-contains-liable-isolation.trycloudflare.com";
+// Local copies connect directly to the local model server.
+const GREG_API_BASE = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) ? "http://127.0.0.1:8000" : API_URL;
 const bgMusic = document.getElementById("bgMusic");
 
 const SFX_VOLUME =
@@ -5119,7 +5121,7 @@ async function streamMessage(
 
     const response =
       await fetch(
-        `${API_URL}/chat/stream`,
+        `${GREG_API_BASE}/chat/stream`,
         {
           method:
             "POST",
@@ -5983,7 +5985,7 @@ el.chatNavButton.addEventListener(
 async function testApi() {
   el.testBtn.disabled = true;
   try {
-    const response = await fetch(API_URL + "/", {signal:AbortSignal.timeout(15000), cache:"no-store"});
+    const response = await fetch(GREG_API_BASE + "/", {signal:AbortSignal.timeout(15000), cache:"no-store"});
     connected = response.ok;
   } catch { connected = false; }
   finally { el.testBtn.disabled = false; updateUI(); }

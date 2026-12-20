@@ -96,7 +96,10 @@
       location.pathname.startsWith(base) ? location.pathname.slice(base.length) : "";
     return routes.includes(path.replace(/^\/+|\/+$/g, "")) ? path.replace(/^\/+|\/+$/g, "") : "home";
   }
-  function routeUrl(name) { return location.protocol === "file:" ? "#" + name : base + name; }
+  function routeUrl(name) {
+    if (location.protocol !== "file:") return base + name;
+    const url = new URL(location.href); url.hash = name; return url.href;
+  }
   function showRoute(name, push = true) {
     if (!routes.includes(name)) name = "home";
     const previous = route;
@@ -104,7 +107,7 @@
     if (previous !== name) routeEnteredAt = performance.now();
     if (name === "home") requestAnimationFrame(() => window.dispatchEvent(new Event("greg:home")));
     const target = routeUrl(name);
-    if (push && (location.protocol === "file:" ? location.hash !== target : location.pathname !== target)) history.pushState(null, "", target);
+    if (push && (location.protocol === "file:" ? location.href !== target : location.pathname !== target)) history.pushState(null, "", target);
     const explore = name === "explore" || name.startsWith("explore/");
     $("homeScreen").style.display = name === "home" ? "flex" : "none";
     $("exploreScreen").style.display = explore ? "flex" : "none";
@@ -255,7 +258,7 @@
     try {
       let stopped = false;
       for (let i=0; i<4 && !stopped && window.gregRun === run; i++) {
-        const response = await fetch(API_URL + "/chat/stop", {
+        const response = await fetch(GREG_API_BASE + "/chat/stop", {
           method:"POST", headers:{"Content-Type":"application/json"},
           body:JSON.stringify({generation_id:run.id})
         });
@@ -477,6 +480,10 @@
     reduced.addEventListener("change", schedule);
     schedule();
   }
+  if (location.protocol === "file:") {
+    document.querySelectorAll("[data-route]").forEach(link => { link.href = routeUrl(link.dataset.route); });
+    window.addEventListener("hashchange", () => showRoute(routeFromLocation(), false));
+  }
   setupShowcase();
   applyPrefs();
   (async () => {
@@ -497,7 +504,7 @@
     const initial = routeFromLocation();
     if (location.protocol !== "file:" && (location.pathname === base || location.pathname === base + "index.html"))
       history.replaceState(null, "", routeUrl(initial) + location.search + location.hash);
-    else if (location.protocol === "file:" && !location.hash) history.replaceState(null, "", "#home");
+    else if (location.protocol === "file:" && !location.hash) history.replaceState(null, "", routeUrl("home"));
     showRoute(initial, false);
   })().catch(error => { console.error(error); toast("Could not load saved conversations."); showRoute(routeFromLocation(), false); });
 })();

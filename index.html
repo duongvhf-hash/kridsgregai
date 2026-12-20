@@ -12,7 +12,7 @@
       const path = url.pathname.replace(/\/+$/, "");
       const direct = [...routes].sort((a,b) => b.length-a.length).find(r => path.endsWith("/"+r));
       const basePath = direct ? path.slice(0,-direct.length) : url.pathname.replace(/index\.html$/, "").replace(/\/?$/, "/");
-      const base = document.createElement("base"); base.href = basePath; document.head.prepend(base);
+      const base = document.createElement("base"); base.href = url.protocol === "file:" ? new URL(".", url).href : basePath; document.head.prepend(base);
       const route = url.searchParams.get("__route");
       if (routes.includes(route)) {
         url.searchParams.delete("__route");
@@ -20,8 +20,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="legacy.css?v=explore1">
-  <link rel="stylesheet" href="workspace.css?v=explore1">
+  <link rel="stylesheet" href="legacy.css?v=unreleased1">
+  <link rel="stylesheet" href="workspace.css?v=unreleased1">
 </head>
 <body>
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -159,7 +159,7 @@
               </a>
               <a class="model-card" href="explore/image" data-route="explore/image">
                 <div class="model-visual image-visual"><img src="media/example-2.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="model-caption"><span class="model-type">IMAGE</span><h2>Image Generator</h2><p>Turn a written description into an image.</p><span class="model-arrow">View model ↗</span></div>
+                <div class="model-caption"><span class="model-type">IMAGE</span><h2>Image Generator <small>(not released)</small></h2><p>Browse example images. Generation is not released yet.</p><span class="model-arrow">View examples ↗</span></div>
               </a>
               <a class="model-card" href="explore/video" data-route="explore/video">
                 <div class="model-visual video-visual" aria-hidden="true"><div class="film-frame"><span>▶</span></div></div>
@@ -176,7 +176,7 @@
           </div>
           <div class="explore-detail" data-explore-page="explore/image" hidden>
             <a class="detail-back" href="explore" data-route="explore">← All models</a>
-            <div class="detail-hero"><div class="detail-heading"><div class="eyebrow">IMAGE MODEL</div><h1>Image Generator</h1><p class="explore-lead">Describe a scene and explore the resulting image.</p><a class="primary-link" href="chat" data-route="chat" data-prompt="Generate an image of ">Open in chat ↗</a></div>
+            <div class="detail-hero"><div class="detail-heading"><div class="eyebrow">IMAGE · NOT RELEASED</div><h1>Image Generator</h1><p class="explore-lead">Image generation is not released yet. Browse the example gallery below.</p></div>
               <div class="detail-visual"><img loading="lazy" src="media/example-2.jpg" alt="A warmly lit glass pavilion in a misty pine forest" decoding="async"></div></div>
             <div class="detail-section"><div class="eyebrow">EXAMPLE GALLERY</div><h2>Images made with Greg.</h2><p>Suggested prompts reconstructed from the images.</p>
               <div class="example-grid">
@@ -217,7 +217,7 @@
     <form id="renameForm"><h2>Rename conversation</h2><label for="renameInput">Name</label><input id="renameInput" maxlength="80" required><div class="dialog-actions"><button type="button" id="cancelRename" class="text-control">Cancel</button><button class="primary-button" type="submit">Save</button></div></form>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=explore1" defer></script>
-  <script src="workspace.js?v=explore1" defer></script>
+  <script src="script.js?v=unreleased1" defer></script>
+  <script src="workspace.js?v=unreleased1" defer></script>
 </body>
 </html>
