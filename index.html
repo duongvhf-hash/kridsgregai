@@ -3542,6 +3542,10 @@ textarea {
 .greg-image-download:hover{background:rgba(20,31,25,.94);border-color:rgba(141,240,160,.28);}
 @media (max-width:720px){.greg-image-card{max-width:100%;}.greg-generated-image{max-height:520px;}}
 
+
+/* Keep composer menus above the streaming conversation. */
+.attach-menu, .preset-menu { z-index:100; pointer-events:none; }
+.attach-menu.open, .preset-menu.open { pointer-events:auto; }
 </style>
 
 </head>
@@ -3620,7 +3624,7 @@ textarea {
 					id="chatNavButton"
 					type="button"
 				>
-					test_place.file
+					Chat
 				</button>
 
 			</nav>
@@ -3725,7 +3729,7 @@ textarea {
 					<div class="home-file-text">
 
 						<div class="home-file-name">
-							test_place.file
+							Chat
 						</div>
 
 						<div class="home-file-desc">
@@ -4072,7 +4076,7 @@ textarea {
 	</main>
 </div>
 
-<script src="script.js?v=legacyrestore1" defer></script>
+<script src="script.js?v=legacyfix3" defer></script>
 
 </body>
 </html>

@@ -5565,14 +5565,15 @@ function finishStreamMetadata(
    STREAM MESSAGE
    ======================================================== */
 
+let legacyRun = null;
+
 async function streamMessage(
   userText,
   images = [],
   files = []
 ) {
 
-  const controller =
-    new AbortController();
+  const controller = legacyRun?.controller || new AbortController();
 
 
   const timeout =
@@ -5717,7 +5718,7 @@ async function streamMessage(
 
           body:
             JSON.stringify({
-
+              generation_id: legacyRun?.id,
               message:
                 userText,
 
@@ -5995,6 +5996,13 @@ async function streamMessage(
     };
 
 
+  } catch (error) {
+    if (!legacyRun?.stopping) throw error;
+    parser.finish();
+    await renderer.finish().catch(() => {});
+    completed = true;
+    return {answer:stream.answerText.trim(), imageDescription:stream.imageDescription,
+      generatedFiles:[], imageResult:null};
   } finally {
 
     clearTimeout(
@@ -6429,8 +6437,9 @@ function updateUI() {
   );
 
 
-  el.sendBtn.disabled =
-    isSending;
+  el.sendBtn.disabled = false;
+  el.sendBtn.textContent = isSending ? "STOP" : "SEND";
+  el.sendBtn.setAttribute("aria-label", isSending ? "Stop generation" : "Send message");
 
 
   el.input.disabled =
@@ -6536,8 +6545,7 @@ el.homeNavButton.addEventListener(
     playClick();
 
 
-    showHome();
-
+    navigateLegacy("home");
   }
 );
 
@@ -6549,8 +6557,7 @@ el.chatNavButton.addEventListener(
     playClick();
 
 
-    showChat();
-
+    navigateLegacy("chat");
   }
 );
 
@@ -6644,10 +6651,12 @@ async function sendMessage() {
   renderFilePreviews();
 
 
-  isSending =
-    true;
-
-
+  isSending = true;
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+  const hex = [...bytes].map(b => b.toString(16).padStart(2,"0")).join("");
+  const runId = [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+  legacyRun = {id:runId, controller:new AbortController(), stopping:false};
   updateUI();
 
 
@@ -6794,15 +6803,12 @@ async function sendMessage() {
       false;
 
 
-    const errorMessage =
-      error &&
-      error.name ===
-      "AbortError"
-
-        ? "Request timed out."
-
-        : "Uh Oh! Server is having problems";
-
+    const errorMessage = error?.name === "AbortError"
+      ? "The request timed out. Please try again."
+      : String(error?.message || "").startsWith("HTTP ")
+        ? "Greg rejected the request (" + error.message.split(":")[0] + "). Please try again."
+        : "Could not reach Greg. Check that the server is running and the API address is current.";
+    if (!el.input.value) { el.input.value = text; resizeInput(); }
 
     addStaticGregMessage(
       errorMessage
@@ -6810,10 +6816,8 @@ async function sendMessage() {
 
   } finally {
 
-    isSending =
-      false;
-
-
+    isSending = false;
+    legacyRun = null;
     updateUI();
 
 
@@ -6926,11 +6930,7 @@ function setPreset(
   updatePresetUI();
 
 
-  el.presetMenu.classList.remove(
-    "open"
-  );
-
-
+  closeLegacyMenus();
   el.memoryHint.textContent =
     `Preset: ${
       preset
@@ -6947,145 +6947,32 @@ function setPreset(
    ATTACH MENU
    ======================================================== */
 
-el.attachButton.addEventListener(
-  "click",
-  event => {
-
-    event.stopPropagation();
-
-
-    el.attachMenu.classList.toggle(
-      "open"
-    );
-
-
-    el.attachButton.classList.toggle(
-      "open"
-    );
-
-
-    el.presetMenu.classList.remove(
-      "open"
-    );
-
+function closeLegacyMenus() {
+  el.attachMenu.classList.remove("open");
+  el.presetMenu.classList.remove("open");
+  el.attachButton.classList.remove("open");
+  el.attachButton.setAttribute("aria-expanded","false");
+  el.presetButton.setAttribute("aria-expanded","false");
+}
+function toggleLegacyMenu(menu, button) {
+  const open = !menu.classList.contains("open");
+  closeLegacyMenus();
+  if (open) {
+    menu.classList.add("open");
+    button.setAttribute("aria-expanded","true");
+    if (button === el.attachButton) button.classList.add("open");
   }
-);
-
-
-el.uploadImageOption.addEventListener(
-  "click",
-  () => {
-
-    el.imageInput.click();
-
-  }
-);
-
-
-el.uploadFileOption.addEventListener(
-  "click",
-  () => {
-
-    el.fileInput.click();
-
-  }
-);
-
-
-el.imageInput.addEventListener(
-  "change",
-  event => {
-
-    addImageFiles(
-      event.target.files
-    );
-
-  }
-);
-
-
-el.fileInput.addEventListener(
-  "change",
-  event => {
-
-    addFileFiles(
-      event.target.files
-    );
-
-  }
-);
-
-
-/* ========================================================
-   PRESET MENU
-   ======================================================== */
-
-el.presetButton.addEventListener(
-  "click",
-  event => {
-
-    event.stopPropagation();
-
-
-    el.presetMenu.classList.toggle(
-      "open"
-    );
-
-
-    el.attachMenu.classList.remove(
-      "open"
-    );
-
-
-    el.attachButton.classList.remove(
-      "open"
-    );
-
-  }
-);
-
-
-document.addEventListener(
-  "click",
-  event => {
-
-    if (
-      !el.presetMenu.contains(
-        event.target
-      ) &&
-      event.target !==
-      el.presetButton
-    ) {
-
-      el.presetMenu.classList.remove(
-        "open"
-      );
-
-    }
-
-
-    if (
-      !el.attachMenu.contains(
-        event.target
-      ) &&
-      event.target !==
-      el.attachButton
-    ) {
-
-      el.attachMenu.classList.remove(
-        "open"
-      );
-
-
-      el.attachButton.classList.remove(
-        "open"
-      );
-
-    }
-
-  }
-);
-
+}
+el.attachButton.addEventListener("click", () => toggleLegacyMenu(el.attachMenu, el.attachButton));
+el.presetButton.addEventListener("click", () => toggleLegacyMenu(el.presetMenu, el.presetButton));
+el.uploadImageOption.addEventListener("click", () => { closeLegacyMenus(); el.imageInput.click(); });
+el.uploadFileOption.addEventListener("click", () => { closeLegacyMenus(); el.fileInput.click(); });
+el.imageInput.addEventListener("change", event => addImageFiles(event.target.files));
+el.fileInput.addEventListener("change", event => addFileFiles(event.target.files));
+document.addEventListener("click", event => {
+  if (![el.attachButton,el.presetButton,el.attachMenu,el.presetMenu].some(node => node.contains(event.target))) closeLegacyMenus();
+});
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeLegacyMenus(); });
 
 document
   .querySelectorAll(
@@ -7367,10 +7254,20 @@ el.input.addEventListener(
    BUTTONS
    ======================================================== */
 
-el.sendBtn.addEventListener(
-  "click",
-  sendMessage
-);
+async function stopLegacyGeneration() {
+  const run = legacyRun;
+  if (!run || run.stopping) return;
+  run.stopping = true;
+  el.memoryHint.textContent = "Stopping...";
+  try {
+    await fetch(GREG_API_BASE + "/chat/stop", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({generation_id:run.id}), signal:AbortSignal.timeout(3000)
+    });
+  } catch (_) {}
+  finally { run.controller.abort(); }
+}
+el.sendBtn.addEventListener("click", () => isSending ? stopLegacyGeneration() : sendMessage());
 
 
 el.testBtn.addEventListener(
@@ -7410,8 +7307,22 @@ renderImagePreviews();
 renderFilePreviews();
 
 
-showHome();
-
+function renderLegacyRoute() {
+  const url = new URL(location.href);
+  const route = url.searchParams.get("__route") || url.hash.slice(1);
+  if (route === "chat") showChat(); else showHome();
+}
+function navigateLegacy(route) {
+  closeLegacyMenus();
+  const url = new URL(location.href);
+  url.searchParams.delete("__route");
+  url.hash = route;
+  if (url.href !== location.href) history.pushState(null,"",url.href);
+  renderLegacyRoute();
+}
+window.addEventListener("popstate", renderLegacyRoute);
+window.addEventListener("hashchange", renderLegacyRoute);
+renderLegacyRoute();
 
 setTimeout(
   testApi,
