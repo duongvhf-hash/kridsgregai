@@ -1,4 +1,4 @@
-const API_URL = "https://rats-responsible-few-ranking.trycloudflare.com";
+const API_URL = "https://replica-contains-liable-isolation.trycloudflare.com";
 const bgMusic = document.getElementById("bgMusic");
 
 const SFX_VOLUME =
