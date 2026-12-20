@@ -592,7 +592,7 @@ requestAnimationFrame(
    API
    ======================================================== */
 
-const API_URL = "https://renewable-troops-act-herbs.trycloudflare.com";
+const API_URL = "https://supplies-weapon-sender-caution.trycloudflare.com";
 
 
 /* ========================================================
