@@ -592,7 +592,7 @@ requestAnimationFrame(
    API
    ======================================================== */
 
-const API_URL = "https://lafayette-euro-keno-beliefs.trycloudflare.com";
+const API_URL = "https://production-precision-board-none.trycloudflare.com";
 
 
 /* ========================================================
