@@ -5136,8 +5136,7 @@ async function streamMessage(
               generation_id: window.gregRun?.id,
               message: userText,
 
-              memory:
-                recentMessages,
+              memory: recentMessages.join("\n"),
 
               params:
                 state.params,
@@ -6114,145 +6113,34 @@ function setPreset(
    ATTACH MENU
    ======================================================== */
 
-el.attachButton.addEventListener(
-  "click",
-  event => {
-
-    event.stopPropagation();
-
-
-    el.attachMenu.classList.toggle(
-      "open"
-    );
-
-
-    el.attachButton.classList.toggle(
-      "open"
-    );
-
-
-    el.presetMenu.classList.remove(
-      "open"
-    );
-
+// Keep the attachment and preset menus independent of the chat renderer.
+function closeComposerMenus() {
+  el.attachMenu.classList.remove("open");
+  el.presetMenu.classList.remove("open");
+  el.attachButton.classList.remove("open");
+  el.attachButton.setAttribute("aria-expanded", "false");
+  el.presetButton.setAttribute("aria-expanded", "false");
+}
+function toggleComposerMenu(menu, button) {
+  const wasOpen = menu.classList.contains("open");
+  closeComposerMenus();
+  if (!wasOpen) {
+    menu.classList.add("open");
+    button.setAttribute("aria-expanded", "true");
+    if (button === el.attachButton) button.classList.add("open");
   }
-);
-
-
-el.uploadImageOption.addEventListener(
-  "click",
-  () => {
-
-    el.imageInput.click();
-
-  }
-);
-
-
-el.uploadFileOption.addEventListener(
-  "click",
-  () => {
-
-    el.fileInput.click();
-
-  }
-);
-
-
-el.imageInput.addEventListener(
-  "change",
-  event => {
-
-    addImageFiles(
-      event.target.files
-    );
-
-  }
-);
-
-
-el.fileInput.addEventListener(
-  "change",
-  event => {
-
-    addFileFiles(
-      event.target.files
-    );
-
-  }
-);
-
-
-/* ========================================================
-   PRESET MENU
-   ======================================================== */
-
-el.presetButton.addEventListener(
-  "click",
-  event => {
-
-    event.stopPropagation();
-
-
-    el.presetMenu.classList.toggle(
-      "open"
-    );
-
-
-    el.attachMenu.classList.remove(
-      "open"
-    );
-
-
-    el.attachButton.classList.remove(
-      "open"
-    );
-
-  }
-);
-
-
-document.addEventListener(
-  "click",
-  event => {
-
-    if (
-      !el.presetMenu.contains(
-        event.target
-      ) &&
-      event.target !==
-      el.presetButton
-    ) {
-
-      el.presetMenu.classList.remove(
-        "open"
-      );
-
-    }
-
-
-    if (
-      !el.attachMenu.contains(
-        event.target
-      ) &&
-      event.target !==
-      el.attachButton
-    ) {
-
-      el.attachMenu.classList.remove(
-        "open"
-      );
-
-
-      el.attachButton.classList.remove(
-        "open"
-      );
-
-    }
-
-  }
-);
-
+}
+el.attachButton.addEventListener("click", () => toggleComposerMenu(el.attachMenu, el.attachButton));
+el.presetButton.addEventListener("click", () => toggleComposerMenu(el.presetMenu, el.presetButton));
+el.uploadImageOption.addEventListener("click", () => { closeComposerMenus(); el.imageInput.click(); });
+el.uploadFileOption.addEventListener("click", () => { closeComposerMenus(); el.fileInput.click(); });
+el.imageInput.addEventListener("change", event => addImageFiles(event.target.files));
+el.fileInput.addEventListener("change", event => addFileFiles(event.target.files));
+document.addEventListener("click", event => {
+  if (!el.attachButton.contains(event.target) && !el.attachMenu.contains(event.target) &&
+      !el.presetButton.contains(event.target) && !el.presetMenu.contains(event.target)) closeComposerMenus();
+});
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeComposerMenus(); });
 
 document
   .querySelectorAll(
