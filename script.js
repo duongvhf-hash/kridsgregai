@@ -592,7 +592,7 @@ requestAnimationFrame(
    API
    ======================================================== */
 
-const API_URL = "https://maiden-generated-connected-settings.trycloudflare.com";
+const API_URL = "https://row-axis-mothers-cosmetic.trycloudflare.com";
 
 
 /* ========================================================
