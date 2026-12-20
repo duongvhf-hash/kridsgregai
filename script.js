@@ -592,7 +592,7 @@ requestAnimationFrame(
    API
    ======================================================== */
 
-const API_URL = "https://intended-banners-structural-establishment.trycloudflare.com";
+const API_URL = "https://rats-responsible-few-ranking.trycloudflare.com";
 
 
 /* ========================================================
