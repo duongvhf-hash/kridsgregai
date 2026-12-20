@@ -1,43 +1,5 @@
-const bgMusic =
-  document.getElementById(
-    "bgMusic"
-  );
-
-
-bgMusic.volume =
-  0.3;
-
-
-bgMusic
-  .play()
-  .catch(() => {});
-
-
-document.addEventListener(
-  "click",
-  () => {
-
-    if (
-      bgMusic.paused
-    ) {
-
-      bgMusic
-        .play()
-        .catch(() => {});
-
-    }
-
-  },
-  {
-    once:
-      true
-  }
-);
-
-
-/* ========================================================
-   SFX
-   ======================================================== */
+const API_URL = "https://rats-responsible-few-ranking.trycloudflare.com";
+const bgMusic = document.getElementById("bgMusic");
 
 const SFX_VOLUME =
   0.06;
@@ -54,6 +16,7 @@ const SFX_MAX_PITCH =
 function playSfx(
   file
 ) {
+  if (!window.gregPrefs?.sounds) return;
 
   const audio =
     new Audio(
@@ -269,335 +232,7 @@ document.addEventListener(
    BACKGROUND CANVAS
    ======================================================== */
 
-const canvas =
-  document.getElementById(
-    "bgCanvas"
-  );
-
-
-const ctx =
-  canvas.getContext(
-    "2d"
-  );
-
-
-function resizeCanvas() {
-
-  const dpr =
-    Math.max(
-      1,
-      window.devicePixelRatio || 1
-    );
-
-
-  canvas.width =
-    Math.floor(
-      window.innerWidth *
-      dpr
-    );
-
-
-  canvas.height =
-    Math.floor(
-      window.innerHeight *
-      dpr
-    );
-
-
-  canvas.style.width =
-    window.innerWidth +
-    "px";
-
-
-  canvas.style.height =
-    window.innerHeight +
-    "px";
-
-
-  ctx.setTransform(
-    dpr,
-    0,
-    0,
-    dpr,
-    0,
-    0
-  );
-
-}
-
-
-window.addEventListener(
-  "resize",
-  resizeCanvas
-);
-
-
-resizeCanvas();
-
-
-const particles =
-  Array.from(
-    {
-      length:
-        42
-    },
-    () => ({
-
-      x:
-        Math.random() *
-        window.innerWidth,
-
-      y:
-        Math.random() *
-        window.innerHeight,
-
-      r:
-        18 +
-        Math.random() *
-        55,
-
-      vx:
-        (
-          Math.random() -
-          0.5
-        ) *
-        0.22,
-
-      vy:
-        (
-          Math.random() -
-          0.5
-        ) *
-        0.18,
-
-      hue:
-        Math.floor(
-          Math.random() *
-          360
-        ),
-
-      alpha:
-        0.05 +
-        Math.random() *
-        0.18,
-
-      pulse:
-        Math.random() *
-        Math.PI *
-        2
-
-    })
-  );
-
-
-function drawCanvasBg() {
-
-  const w =
-    window.innerWidth;
-
-
-  const h =
-    window.innerHeight;
-
-
-  ctx.clearRect(
-    0,
-    0,
-    w,
-    h
-  );
-
-
-  const g =
-    ctx.createLinearGradient(
-      0,
-      0,
-      w,
-      h
-    );
-
-
-  g.addColorStop(
-    0,
-    "rgba(10,18,14,0.10)"
-  );
-
-
-  g.addColorStop(
-    1,
-    "rgba(3,6,5,0.14)"
-  );
-
-
-  ctx.fillStyle =
-    g;
-
-
-  ctx.fillRect(
-    0,
-    0,
-    w,
-    h
-  );
-
-
-  ctx.save();
-
-
-  ctx.globalCompositeOperation =
-    "lighter";
-
-
-  for (
-    const p
-    of particles
-  ) {
-
-    p.x +=
-      p.vx;
-
-
-    p.y +=
-      p.vy;
-
-
-    p.pulse +=
-      0.018;
-
-
-    if (
-      p.x < -120
-    ) {
-
-      p.x =
-        w + 120;
-
-    }
-
-
-    if (
-      p.x > w + 120
-    ) {
-
-      p.x =
-        -120;
-
-    }
-
-
-    if (
-      p.y < -120
-    ) {
-
-      p.y =
-        h + 120;
-
-    }
-
-
-    if (
-      p.y > h + 120
-    ) {
-
-      p.y =
-        -120;
-
-    }
-
-
-    const r =
-      p.r +
-      Math.sin(
-        p.pulse
-      ) *
-      10;
-
-
-    const grad =
-      ctx.createRadialGradient(
-        p.x,
-        p.y,
-        0,
-        p.x,
-        p.y,
-        r
-      );
-
-
-    grad.addColorStop(
-      0,
-      `hsla(
-        ${p.hue},
-        95%,
-        72%,
-        ${p.alpha}
-      )`
-    );
-
-
-    grad.addColorStop(
-      0.45,
-      `hsla(
-        ${(p.hue + 40) % 360},
-        95%,
-        62%,
-        ${p.alpha * 0.45}
-      )`
-    );
-
-
-    grad.addColorStop(
-      1,
-      "rgba(0,0,0,0)"
-    );
-
-
-    ctx.fillStyle =
-      grad;
-
-
-    ctx.beginPath();
-
-
-    ctx.arc(
-      p.x,
-      p.y,
-      r,
-      0,
-      Math.PI * 2
-    );
-
-
-    ctx.fill();
-
-  }
-
-
-  ctx.restore();
-
-
-  requestAnimationFrame(
-    drawCanvasBg
-  );
-
-}
-
-
-requestAnimationFrame(
-  drawCanvasBg
-);
-
-
-/* ========================================================
-   API
-   ======================================================== */
-
-const API_URL = "https://rats-responsible-few-ranking.trycloudflare.com";
-
-
-/* ========================================================
-   STORAGE
-   ======================================================== */
+// The workspace uses lightweight CSS transitions.
 
 const STORAGE_KEY =
   "greg_ui_api_v6";
@@ -2467,6 +2102,7 @@ function loadState() {
 
 
 function saveState() {
+  if (window.gregWorkspace) { window.gregWorkspace.persist(); return; }
 
   try {
 
@@ -2532,6 +2168,7 @@ function resizeInput() {
 function scrollBottom(
   smooth = true
 ) {
+  if (window.gregRun && window.gregRun.chatId !== window.gregWorkspace?.currentId()) return;
 
   el.messages.scrollTo({
 
@@ -2952,150 +2589,13 @@ function finishThinkingStream(
    ======================================================== */
 
 function showWelcome() {
-
-  if (
-    document.getElementById(
-      "welcome"
-    )
-  ) {
-
-    return;
-
-  }
-
-
-  const welcome =
-    document.createElement(
-      "div"
-    );
-
-
-  welcome.id =
-    "welcome";
-
-
-  welcome.className =
-    "welcome";
-
-
-  welcome.innerHTML = `
-
-    <div class="welcome-orb">
-      G
-    </div>
-
-    <h1>
-      What can I help you with?
-    </h1>
-
-    <p>
-      Talk to Greg naturally.
-      This is one single continuous chat.
-    </p>
-
-    <div class="welcome-suggestions">
-
-      <button
-        class="suggestion"
-        data-suggestion="Tell me something interesting."
-      >
-
-        <div class="suggestion-title">
-          Something interesting
-        </div>
-
-        <div class="suggestion-text">
-          Ask Greg for a random fact or idea.
-        </div>
-
-      </button>
-
-
-      <button
-        class="suggestion"
-        data-suggestion="Explain how something works."
-      >
-
-        <div class="suggestion-title">
-          Explain something
-        </div>
-
-        <div class="suggestion-text">
-          Give Greg a topic and let him explain it.
-        </div>
-
-      </button>
-
-
-      <button
-        class="suggestion"
-        data-suggestion="Give me a creative idea."
-      >
-
-        <div class="suggestion-title">
-          Get creative
-        </div>
-
-        <div class="suggestion-text">
-          Ask for a story, idea, name, or concept.
-        </div>
-
-      </button>
-
-
-      <button
-        class="suggestion"
-        data-suggestion="Let's have a normal conversation."
-      >
-
-        <div class="suggestion-title">
-          Just talk
-        </div>
-
-        <div class="suggestion-text">
-          Start a normal conversation with Greg.
-        </div>
-
-      </button>
-
-    </div>
-
-  `;
-
-
-  el.messages.appendChild(
-    welcome
-  );
-
-
-  welcome
-    .querySelectorAll(
-      ".suggestion"
-    )
-    .forEach(
-      button => {
-
-        button.addEventListener(
-          "click",
-          () => {
-
-            el.input.value =
-              button.dataset.suggestion;
-
-
-            resizeInput();
-
-
-            el.input.focus();
-
-          }
-        );
-
-      }
-    );
-
+  if (document.getElementById("welcome")) return;
+  const welcome = document.createElement("div");
+  welcome.id = "welcome";
+  welcome.className = "welcome";
+  welcome.innerHTML = '<div class="welcome-orb">G</div><h1>What can I help you with?</h1><p>Message Greg to start a conversation.</p>';
+  el.messages.appendChild(welcome);
 }
-
 
 function removeWelcome() {
 
@@ -4137,93 +3637,10 @@ function createGregStream() {
    TYPEWRITER
    ======================================================== */
 
-async function typeText(
-  element,
-  text,
-  delay = 5
-) {
-
-  const chars =
-    Array.from(
-      String(text)
-    );
-
-
-  for (
-    let i = 0;
-    i < chars.length;
-    i++
-  ) {
-
-    const ch =
-      chars[i];
-
-
-    element.textContent +=
-      ch;
-
-
-    let wait =
-      delay;
-
-
-    if (
-      ch === " "
-    ) {
-
-      wait +=
-        10;
-
-    } else if (
-      ch === ","
-    ) {
-
-      wait +=
-        40;
-
-    } else if (
-      ch === "."
-    ) {
-
-      wait +=
-        80;
-
-    } else if (
-      ch === "!"
-    ) {
-
-      wait +=
-        90;
-
-    } else if (
-      ch === "?"
-    ) {
-
-      wait +=
-        90;
-
-    } else if (
-      ch === "\n"
-    ) {
-
-      wait +=
-        120;
-
-    }
-
-
-    await sleep(
-      wait
-    );
-
-  }
-
+async function typeText(element, text) {
+  // Streaming already provides a natural cadence. Render each chunk immediately.
+  element.textContent += text;
 }
-
-
-/* ========================================================
-   CODE BLOCK
-   ======================================================== */
 
 function createCodeBlock(
   language
@@ -5570,8 +4987,7 @@ async function streamMessage(
   files = []
 ) {
 
-  const controller =
-    new AbortController();
+  const controller = window.gregRun?.controller || new AbortController();
 
 
   const timeout =
@@ -5714,11 +5130,9 @@ async function streamMessage(
                 "application/json"
             },
 
-          body:
-            JSON.stringify({
-
-              message:
-                userText,
+          body: JSON.stringify({
+              generation_id: window.gregRun?.id,
+              message: userText,
 
               memory:
                 recentMessages,
@@ -5994,6 +5408,14 @@ async function streamMessage(
     };
 
 
+  } catch (error) {
+    if (!window.gregRun?.stopping) throw error;
+    parser.finish();
+    await renderer.finish().catch(() => {});
+    return {
+      answer: stream.answerText.trim(), imageDescription: stream.imageDescription,
+      generatedFiles: [], imageResult: null
+    };
   } finally {
 
     clearTimeout(
@@ -6428,8 +5850,7 @@ function updateUI() {
   );
 
 
-  el.sendBtn.disabled =
-    isSending;
+  el.sendBtn.disabled = false;
 
 
   el.input.disabled =
@@ -6463,6 +5884,7 @@ function updateUI() {
 
   }
 
+  window.gregWorkspace?.refreshControls();
 }
 
 
@@ -6559,390 +5981,17 @@ el.chatNavButton.addEventListener(
    ======================================================== */
 
 async function testApi() {
-
-  el.testBtn.disabled =
-    true;
-
-
-  const oldHint =
-    el.memoryHint.textContent;
-
-
-  el.memoryHint.textContent =
-    "Testing connection...";
-
-
+  el.testBtn.disabled = true;
   try {
-
-    const response =
-      await fetch(
-
-        `${API_URL}/chat`,
-
-        {
-
-          method:
-            "POST",
-
-          headers:
-            {
-              "Content-Type":
-                "application/json"
-            },
-
-          body:
-            JSON.stringify({
-
-              message:
-                "ping",
-
-              params:
-                {
-
-                  max_new_tokens:
-                    1,
-
-                  temperature:
-                    0.01,
-
-                  top_p:
-                    0.01,
-
-                  top_k:
-                    1,
-
-                  repetition_penalty:
-                    1,
-
-                  no_repeat_ngram_size:
-                    0
-
-                }
-
-            })
-
-        }
-
-      );
-
-
-    if (
-      !response.ok
-    ) {
-
-      throw new Error(
-        `HTTP ${response.status}`
-      );
-
-    }
-
-
-    connected =
-      true;
-
-
-  } catch (
-    error
-  ) {
-
-    console.error(
-      error
-    );
-
-
-    connected =
-      false;
-
-  } finally {
-
-    el.testBtn.disabled =
-      false;
-
-
-    if (
-      !isSending
-    ) {
-
-      el.memoryHint.textContent =
-        connected
-          ? `Preset: ${
-              activePreset
-                .charAt(0)
-                .toUpperCase()
-              +
-              activePreset.slice(1)
-            }`
-          : oldHint;
-
-    }
-
-
-    updateUI();
-
-  }
-
+    const response = await fetch(API_URL + "/", {signal:AbortSignal.timeout(15000), cache:"no-store"});
+    connected = response.ok;
+  } catch { connected = false; }
+  finally { el.testBtn.disabled = false; updateUI(); }
 }
-
-
-/* ========================================================
-   SEND MESSAGE
-   ======================================================== */
 
 async function sendMessage() {
-
-  const text =
-    el.input.value.trim();
-
-
-  if (
-
-    (
-      !text &&
-      !pendingImages.length &&
-      !pendingFiles.length
-    )
-
-    ||
-
-    isSending
-
-  ) {
-
-    return;
-
-  }
-
-
-  removeWelcome();
-
-
-  const imagesForMessage =
-    cloneImagesForStorage(
-      pendingImages
-    );
-
-
-  const filesForMessage =
-    cloneFilesForStorage(
-      pendingFiles
-    );
-
-
-  el.input.value =
-    "";
-
-
-  resizeInput();
-
-
-  addUserMessage(
-
-    text,
-
-    imagesForMessage,
-
-    filesForMessage
-
-  );
-
-
-  pendingImages =
-    [];
-
-
-  pendingFiles =
-    [];
-
-
-  renderImagePreviews();
-
-
-  renderFilePreviews();
-
-
-  isSending =
-    true;
-
-
-  updateUI();
-
-
-  saveState();
-
-
-  const thinking =
-    addThinkingMessage();
-
-
-  try {
-
-    await sleep(
-      180
-    );
-
-
-    if (
-      thinking &&
-      thinking.parentNode
-    ) {
-
-      thinking.remove();
-
-    }
-
-
-    const result =
-      await streamMessage(
-
-        text,
-
-        imagesForMessage,
-
-        filesForMessage
-
-      );
-
-
-    state.conversation.push({
-
-      role:
-        "user",
-
-      content:
-        text,
-
-      images:
-        imagesForMessage,
-
-      files:
-        filesForMessage.map(
-          file => ({
-
-            id:
-              file.id,
-
-            name:
-              file.name,
-
-            type:
-              file.type,
-
-            size:
-              file.size,
-
-            fileType:
-              file.fileType,
-
-            dataUrl:
-              file.dataUrl
-
-          })
-        ),
-
-      imageDescription:
-        result.imageDescription ||
-        null
-
-    });
-
-
-    state.conversation.push({
-
-      role:
-        "assistant",
-
-      content:
-        result.answer,
-
-      images:
-        [],
-
-      files:
-        [],
-
-      imageDescription:
-        null,
-
-      generatedFiles:
-        result.generatedFiles ||
-        [],
-
-      generatedImage:
-        result.imageResult ||
-        null
-
-    });
-
-
-    state.conversation =
-      state.conversation.slice(
-        -80
-      );
-
-
-    saveState();
-
-
-    connected =
-      true;
-
-
-  } catch (
-    error
-  ) {
-
-    console.error(
-      error
-    );
-
-
-    if (
-      thinking &&
-      thinking.parentNode
-    ) {
-
-      thinking.remove();
-
-    }
-
-
-    connected =
-      false;
-
-
-    const errorMessage =
-      error &&
-      error.name ===
-      "AbortError"
-
-        ? "Request timed out."
-
-        : "Uh Oh! Server is having problems";
-
-
-    addStaticGregMessage(
-      errorMessage
-    );
-
-  } finally {
-
-    isSending =
-      false;
-
-
-    updateUI();
-
-
-    el.input.focus();
-
-  }
-
+  return window.gregWorkspace?.send();
 }
-
-
-/* ========================================================
-   PRESETS
-   ======================================================== */
 
 function updatePresetUI() {
 
@@ -7251,54 +6300,8 @@ updatePresetUI();
    ======================================================== */
 
 function clearChat() {
-
-  if (
-    !confirm(
-      "Clear this single chat?"
-    )
-  ) {
-
-    return;
-
-  }
-
-
-  state.conversation =
-    [];
-
-
-  saveState();
-
-
-  pendingImages =
-    [];
-
-
-  pendingFiles =
-    [];
-
-
-  renderImagePreviews();
-
-
-  renderFilePreviews();
-
-
-  el.messages.innerHTML =
-    "";
-
-
-  showWelcome();
-
-
-  el.input.focus();
-
+  return window.gregWorkspace?.clear();
 }
-
-
-/* ========================================================
-   EXPORT
-   ======================================================== */
 
 function exportChat() {
 
@@ -7495,13 +6498,13 @@ el.testBtn.addEventListener(
 );
 
 
-el.clearBtn.addEventListener(
+el.clearBtn?.addEventListener(
   "click",
   clearChat
 );
 
 
-el.exportBtn.addEventListener(
+el.exportBtn?.addEventListener(
   "click",
   exportChat
 );
@@ -7512,34 +6515,9 @@ el.exportBtn.addEventListener(
    ======================================================== */
 
 replayConversation();
-
-
 updateUI();
-
-
 resizeInput();
-
-
 renderImagePreviews();
-
-
 renderFilePreviews();
-
-
 showHome();
-
-
-setTimeout(
-  testApi,
-  500
-);
-
-
-setTimeout(
-  () => {
-
-    el.input.focus();
-
-  },
-  700
-);
+setTimeout(testApi, 600);

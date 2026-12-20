@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Greg AI</title>
+<script>
+(() => {
+  const routes = ["home","explore","explore/llm","explore/image","explore/video","updates","chat"];
+  const path = location.pathname.replace(/\/+$/, "");
+  const route = [...routes].sort((a,b) => b.length-a.length).find(r => path.endsWith("/"+r));
+  if (route) {
+    const url = new URL(path.slice(0,-route.length), location.origin);
+    const query = new URLSearchParams(location.search); query.set("__route", route);
+    url.search = query.toString(); url.hash = location.hash; location.replace(url.href);
+  }
+})();
+</script></head><body><p>Page not found. <a href="./">Return to Greg AI</a></p></body></html>
