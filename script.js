@@ -592,7 +592,7 @@ requestAnimationFrame(
    API
    ======================================================== */
 
-const API_URL = "https://camping-uri-proved-overall.trycloudflare.com";
+const API_URL = "https://lafayette-euro-keno-beliefs.trycloudflare.com";
 
 
 /* ========================================================
