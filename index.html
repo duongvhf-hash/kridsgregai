@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="signature.css?v=2">
   <link rel="stylesheet" href="kinetic.css?v=1">
   <link rel="stylesheet" href="cardmotion.css?v=1">
+  <link rel="stylesheet" href="discovery.css?v=1">
 </head>
 <body>
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -68,6 +69,7 @@
         <button class="connection" id="testBtn" title="Check API connection"><span class="status-dot" id="orb"></span><span id="statusLine">Checking connection</span></button>
       </header>
       <main class="views">
+        <div id="discoveryScroll" class="discovery-scroll">
         <section id="homeScreen" class="view home-view studio-home">
           <div class="showcase-progress" aria-hidden="true"><span></span></div>
           <div class="studio-container">
@@ -152,40 +154,6 @@
               <div><div class="studio-label"><b>02</b> / DISCOVER</div><h2>Meet the models.</h2><p>See what’s available and what’s coming next.</p></div>
               <a class="studio-primary" href="explore" data-route="explore">Continue to Explore <span aria-hidden="true">&#8594;</span></a>
             </section>
-          </div>
-        </section>
-        <section id="chatScreen" class="view chat-view" style="display:none">
-          <span id="chatTitle" class="visually-hidden">New conversation</span>
-          <div id="messages" class="messages" aria-label="Conversation"></div>
-          <div class="composer-area">
-            <div class="composer">
-              <div id="attachmentStrip" class="attachment-strip hidden"></div>
-              <div id="fileAttachmentStrip" class="file-attachment-strip" style="display:none"></div>
-              <textarea id="input" rows="1" placeholder="Message Greg…" aria-label="Message Greg"></textarea>
-              <div class="composer-bottom">
-                <div class="composer-tools">
-                  <div class="menu-wrap">
-                    <button class="tool-button" id="attachButton" title="Add attachment" aria-label="Add attachment"><svg><use href="#i-plus"/></svg></button>
-                    <div class="attach-menu pop-menu" id="attachMenu">
-                      <button id="uploadImageOption" class="attach-option">Upload image</button>
-                      <button id="uploadFileOption" class="attach-option">Upload file</button>
-                    </div>
-                    <input id="imageInput" type="file" accept="image/*" multiple hidden>
-                    <input id="fileInput" type="file" multiple hidden accept=".docx,.pptx,.xlsx,.py,.lua,.html,.htm,.js,.mjs,.cjs,.ts,.tsx,.css,.json,.xml,.svg,.sql,.md,.markdown,.txt,.log,.csv,.tsv,.c,.h,.cpp,.cc,.cxx,.hpp,.java,.cs,.rs,.go,.rb,.php,.sh,.bat,.cmd,.ps1,.yaml,.yml,.ini,.toml,.tex,.jsx,.dart,.swift,.kt,.kts,.zig,.asm,.s">
-                  </div>
-                  <div class="menu-wrap">
-                    <button class="tool-button preset-button" id="presetButton"><span class="preset-dot"></span><span id="presetButtonText">Default</span> ⌄</button>
-                    <div class="preset-menu pop-menu" id="presetMenu">
-                      <button class="preset-option" data-preset="default">Default · Balanced</button>
-                      <button class="preset-option" data-preset="fast">Fast · Shorter replies</button>
-                      <button class="preset-option" data-preset="smart">Smart · Longer replies</button>
-                    </div>
-                  </div>
-                </div>
-                <button id="sendBtn" class="send-button" aria-label="Send message"><svg><use href="#i-arrow"/></svg><span>Send</span></button>
-              </div>
-            </div>
-            <div class="composer-caption"><span id="memoryHint">Ready</span><span>Enter to send · Shift + Enter for newline</span></div>
           </div>
         </section>
         <section id="exploreScreen" class="view explore-view" style="display:none">
@@ -289,6 +257,41 @@
             </div>
           </div>
         </section>
+        </div>
+        <section id="chatScreen" class="view chat-view" style="display:none">
+          <span id="chatTitle" class="visually-hidden">New conversation</span>
+          <div id="messages" class="messages" aria-label="Conversation"></div>
+          <div class="composer-area">
+            <div class="composer">
+              <div id="attachmentStrip" class="attachment-strip hidden"></div>
+              <div id="fileAttachmentStrip" class="file-attachment-strip" style="display:none"></div>
+              <textarea id="input" rows="1" placeholder="Message Greg…" aria-label="Message Greg"></textarea>
+              <div class="composer-bottom">
+                <div class="composer-tools">
+                  <div class="menu-wrap">
+                    <button class="tool-button" id="attachButton" title="Add attachment" aria-label="Add attachment"><svg><use href="#i-plus"/></svg></button>
+                    <div class="attach-menu pop-menu" id="attachMenu">
+                      <button id="uploadImageOption" class="attach-option">Upload image</button>
+                      <button id="uploadFileOption" class="attach-option">Upload file</button>
+                    </div>
+                    <input id="imageInput" type="file" accept="image/*" multiple hidden>
+                    <input id="fileInput" type="file" multiple hidden accept=".docx,.pptx,.xlsx,.py,.lua,.html,.htm,.js,.mjs,.cjs,.ts,.tsx,.css,.json,.xml,.svg,.sql,.md,.markdown,.txt,.log,.csv,.tsv,.c,.h,.cpp,.cc,.cxx,.hpp,.java,.cs,.rs,.go,.rb,.php,.sh,.bat,.cmd,.ps1,.yaml,.yml,.ini,.toml,.tex,.jsx,.dart,.swift,.kt,.kts,.zig,.asm,.s">
+                  </div>
+                  <div class="menu-wrap">
+                    <button class="tool-button preset-button" id="presetButton"><span class="preset-dot"></span><span id="presetButtonText">Default</span> ⌄</button>
+                    <div class="preset-menu pop-menu" id="presetMenu">
+                      <button class="preset-option" data-preset="default">Default · Balanced</button>
+                      <button class="preset-option" data-preset="fast">Fast · Shorter replies</button>
+                      <button class="preset-option" data-preset="smart">Smart · Longer replies</button>
+                    </div>
+                  </div>
+                </div>
+                <button id="sendBtn" class="send-button" aria-label="Send message"><svg><use href="#i-arrow"/></svg><span>Send</span></button>
+              </div>
+            </div>
+            <div class="composer-caption"><span id="memoryHint">Ready</span><span>Enter to send · Shift + Enter for newline</span></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -307,11 +310,11 @@
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="script.js?v=typewriter1" defer></script>
-  <script src="workspace.js?v=prism1" defer></script>
-  <script src="experience.js?v=2" defer></script>
-  <script src="scene3d.js?v=4" defer></script>
+  <script src="workspace.js?v=discovery1" defer></script>
+  <script src="experience.js?v=3" defer></script>
+  <script src="scene3d.js?v=5" defer></script>
   <script src="signature.js?v=1" defer></script>
-  <script src="kinetic.js?v=2" defer></script>
-  <script src="cardmotion.js?v=1" defer></script>
+  <script src="kinetic.js?v=3" defer></script>
+  <script src="cardmotion.js?v=2" defer></script>
 </body>
 </html>

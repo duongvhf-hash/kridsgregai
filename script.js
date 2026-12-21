@@ -1,4 +1,4 @@
-const API_URL = "https://can-product-highlights-portable.trycloudflare.com";
+const API_URL = "https://drug-spam-dropped-pollution.trycloudflare.com";
 // Local copies connect directly to the local model server.
 const GREG_API_BASE = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) ? "http://127.0.0.1:8000" : API_URL;
 const bgMusic = document.getElementById("bgMusic");

@@ -100,32 +100,60 @@
     if (location.protocol !== "file:") return base + name;
     const url = new URL(location.href); url.hash = name; return url.href;
   }
-  function showRoute(name, push = true) {
-    if (!routes.includes(name)) name = "home";
-    const previous = route;
-    route = name;
-    if (previous !== name) routeEnteredAt = performance.now();
-    if (name === "home") requestAnimationFrame(() => window.dispatchEvent(new Event("greg:home")));
-    const target = routeUrl(name);
-    if (push && (location.protocol === "file:" ? location.href !== target : location.pathname !== target)) history.pushState(null, "", target);
-    const explore = name === "explore" || name.startsWith("explore/");
-    $("homeScreen").style.display = name === "home" ? "flex" : "none";
-    $("exploreScreen").style.display = explore ? "flex" : "none";
-    $("chatScreen").style.display = name === "chat" ? "flex" : "none";
-    $("updatesScreen").style.display = name === "updates" ? "flex" : "none";
-    document.querySelectorAll("[data-explore-page]").forEach(page => { page.hidden = page.dataset.explorePage !== name; });
-    if (explore && previous !== name) $("exploreScreen").scrollTop = 0;
-    document.querySelectorAll(".video-example video").forEach(video => { if (name !== "explore/video") video.pause(); });
+  const discovery = $("discoveryScroll");
+  const sections = {home:$("homeScreen"), explore:$("exploreScreen"), updates:$("updatesScreen")};
+  let scrollLock = false, lockTimer = 0, scrollFrame = 0;
+  const sectionRoute = name => Object.hasOwn(sections, name);
+  const sectionTop = name => sections[name].getBoundingClientRect().top - discovery.getBoundingClientRect().top + discovery.scrollTop;
+  function paintRoute(name) {
     const titles = {"explore/llm":"Greg LLM","explore/image":"Image Generator","explore/video":"Video Generator"};
     $("pageTitle").textContent = titles[name] || name[0].toUpperCase() + name.slice(1);
-    const active = explore ? "explore" : name;
+    const active = name.startsWith("explore/") ? "explore" : name;
     document.querySelectorAll(".side-nav [data-route]").forEach(a => {
       a.classList.toggle("active", a.dataset.route === active);
       if (a.dataset.route === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    root.classList.remove("mobile-open");
-    if (name === "chat") { decorate(); requestAnimationFrame(() => scrollBottom(false)); }
   }
+  function unlockScroll() { scrollLock = false; }
+  function holdScroll() { scrollLock = true; clearTimeout(lockTimer); lockTimer = setTimeout(unlockScroll, 180); }
+  function showRoute(name, push = true) {
+    if (!routes.includes(name)) name = "home";
+    const previous = route, wasDiscovery = sectionRoute(previous);
+    route = name;
+    if (previous !== name) routeEnteredAt = performance.now();
+    const target = routeUrl(name);
+    if (push && (location.protocol === "file:" ? location.href !== target : location.pathname !== target)) history.pushState(null, "", target);
+    const section = sectionRoute(name), chat = name === "chat";
+    discovery.dataset.mode = section ? "sections" : chat ? "hidden" : "detail";
+    $("chatScreen").style.display = chat ? "flex" : "none";
+    for (const [key, view] of Object.entries(sections)) view.style.display = section || key === "explore" && !chat ? "flex" : "none";
+    document.querySelectorAll("[data-explore-page]").forEach(page => { page.hidden = page.dataset.explorePage !== (section ? "explore" : name); });
+    document.querySelectorAll(".video-example video").forEach(video => { if (name !== "explore/video") video.pause(); });
+    paintRoute(name);
+    root.classList.remove("mobile-open");
+    if (section) {
+      holdScroll();
+      const smooth = wasDiscovery && push && !matchMedia("(prefers-reduced-motion: reduce)").matches && prefs.motion !== "off";
+      discovery.scrollTo({top:sectionTop(name), behavior:smooth ? "smooth" : "instant"});
+    } else if (!chat) {
+      holdScroll(); discovery.scrollTo({top:0, behavior:"instant"});
+    }
+    if (chat) { decorate(); requestAnimationFrame(() => scrollBottom(false)); }
+  }
+  function syncSection() {
+    scrollFrame = 0;
+    if (discovery.dataset.mode !== "sections") return;
+    if (scrollLock) { holdScroll(); return; }
+    const marker = discovery.scrollTop + Math.min(discovery.clientHeight * .32, 220);
+    const name = ["updates", "explore", "home"].find(key => sectionTop(key) <= marker) || "home";
+    if (name === route) return;
+    route = name; paintRoute(name);
+    history.replaceState(null, "", routeUrl(name));
+  }
+  discovery.addEventListener("scroll", () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(syncSection);
+  }, {passive:true});
+  ["wheel", "touchstart", "pointerdown"].forEach(type => discovery.addEventListener(type, unlockScroll, {passive:true}));
   function stashDraft() {
     drafts.set(key(), {text:el.input.value, images:pendingImages, files:pendingFiles});
   }
@@ -393,41 +421,15 @@
       home.querySelectorAll(".studio-reveal").forEach(section => observer.observe(section));
       home.classList.add("studio-ready");
     }
-    let frame = 0, distance = 0, lastWheel = 0, touchY = null, touchAtEnd = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const canAnimate = () => !reduced.matches && prefs.motion !== "off" &&
-      document.documentElement.dataset.performance !== "low";
-    const atEnd = () => home.scrollHeight - home.clientHeight - home.scrollTop <= 3;
-    const canContinue = () => route === "home" && atEnd() && performance.now() - routeEnteredAt > 700;
+    const canAnimate = () => !reduced.matches && prefs.motion !== "off" && document.documentElement.dataset.performance !== "low";
+    let frame = 0;
     function updateProgress() {
       frame = 0;
-      const range = home.scrollHeight - home.clientHeight;
-      progress.style.transform = "scaleX(" + (range > 0 ? Math.min(1, home.scrollTop / range) : 0) + ")";
+      const range = Math.max(1, home.offsetHeight - discovery.clientHeight);
+      progress.style.transform = "scaleX(" + Math.max(0, Math.min(1, discovery.scrollTop / range)) + ")";
     }
-    home.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(updateProgress); }, {passive:true});
-    home.addEventListener("wheel", event => {
-      if (event.ctrlKey || event.deltaY <= 0 || !canContinue()) { distance = 0; return; }
-      const now = performance.now();
-      if (now - lastWheel > 500) distance = 0;
-      lastWheel = now;
-      distance += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? home.clientHeight : 1);
-      if (distance >= 160) { distance = 0; showRoute("explore"); }
-    }, {passive:true});
-    home.addEventListener("touchstart", event => {
-      touchY = event.touches[0]?.clientY ?? null; touchAtEnd = canContinue();
-    }, {passive:true});
-    home.addEventListener("touchend", event => {
-      const end = event.changedTouches[0]?.clientY;
-      if (touchAtEnd && touchY !== null && end !== undefined && touchY - end > 75 && canContinue()) showRoute("explore");
-      touchY = null;
-    }, {passive:true});
-    document.addEventListener("keydown", event => {
-      if ((event.key === "PageDown" || event.key === "ArrowDown") && canContinue() &&
-          !event.target.closest("button,a,input,textarea,select,[role=tab]") &&
-          !event.altKey && !event.ctrlKey && !event.metaKey && !document.querySelector("dialog[open]")) {
-        event.preventDefault(); showRoute("explore");
-      }
-    });
+    discovery.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(updateProgress); }, {passive:true});
     hero.addEventListener("pointermove", event => {
       if (event.pointerType !== "mouse" || !canAnimate()) return;
       const r = hero.getBoundingClientRect();
