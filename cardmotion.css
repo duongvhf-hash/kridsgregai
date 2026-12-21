@@ -1,0 +1,63 @@
+.motion-card {
+  animation:none!important;
+  translate:0 var(--card-shift,0px);
+  opacity:var(--card-alpha,1);
+  transition:translate .15s linear,opacity .18s linear,transform .55s var(--kin-ease),
+    box-shadow .55s var(--kin-ease),border-color .35s var(--kin-fast);
+}
+.motion-card:is(.exp-file-card,.library-card,.release-card,.story-stage,.exp-spotlight) {
+  position:relative; isolation:isolate;
+}
+.motion-card:is(.exp-file-card,.library-card,.release-card,.story-stage,.exp-spotlight):after {
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:2;
+  background:linear-gradient(112deg,transparent 26%,#ffffff21 46%,#ffffff35 49%,transparent 65%);
+  opacity:0; transform:translateX(-65%); transition:transform .85s var(--kin-ease),opacity .35s;
+}
+.motion-card:is(:hover,:focus-within):after { opacity:1; transform:translateX(65%); }
+.motion-card:is(.exp-file-card,.library-card,.release-card):is(:hover,:focus-within) {
+  box-shadow:0 18px 42px #23372124;
+}
+.motion-card .file-illustration,.motion-card .library-image,.motion-card .spot-art {
+  overflow:hidden;
+}
+.motion-card :is(.file-face,.file-layer,.library-image img,.spot-art img,.scene-orb,.scene-paper,.scene-code) {
+  transition:transform .7s var(--kin-ease),scale .7s var(--kin-ease);
+}
+.motion-card:hover .library-image img,.motion-card:focus-within .library-image img,
+.motion-card:hover .spot-art img { scale:1.055; }
+.motion-card:hover .file-face { transform:rotate(-3deg) translateY(-7px) scale(1.04); }
+.motion-card:hover .file-layer { transform:rotate(18deg) translate(12px,-2px); }
+.motion-card:hover .scene-orb { transform:rotate(9deg) scale(1.05); }
+.motion-card:hover .scene-paper { transform:rotate(-3deg) translateY(-5px); }
+.motion-card:hover .scene-code { transform:rotate(-2deg) translateY(-4px); }
+.motion-card :is(.file-card-copy h3 b,.library-card-link b,.spot-link,.release-tag) {
+  transition:transform .5s var(--kin-ease);
+}
+.motion-card:hover .file-card-copy h3 b,.motion-card:hover .library-card-link b { transform:translate(3px,-3px); }
+.workspace :is(button,.side-nav a,.brand-lockup,.studio-primary,.prism-link,.prism-button,.scene-action,.spot-link,.preview-cta,.detail-back,.detail-prompt) {
+  transition:background-color .28s var(--kin-fast),color .28s var(--kin-fast),
+    border-color .28s var(--kin-fast),transform .45s var(--kin-ease),box-shadow .45s var(--kin-ease);
+}
+.workspace :is(button,.side-nav a,.studio-primary,.prism-link,.prism-button,.scene-action,.spot-link,.preview-cta,.detail-prompt):active {
+  transform:scale(.96);
+}
+.workspace :is(.tool-button,.icon-control,.side-setting,.preset-option,.attach-option) svg {
+  transition:transform .5s var(--kin-ease);
+}
+.workspace :is(.tool-button,.icon-control,.side-setting):hover svg { transform:rotate(-7deg) scale(1.1); }
+.release-card details[open] ul { animation:kin-detail-in .4s var(--kin-ease) both; }
+@keyframes kin-detail-in { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+.story-controls button[aria-selected=true] b,.exp-model-nav button[aria-pressed=true] {
+  animation:kin-detail-in .4s var(--kin-ease) both;
+}
+:root[data-motion=off] .motion-card,:root[data-performance=low] .motion-card {
+  translate:none!important; opacity:1!important; transition:none!important;
+}
+:root[data-motion=off] .motion-card:after,:root[data-performance=low] .motion-card:after { display:none; }
+@media(prefers-reduced-motion:reduce) {
+  .motion-card { translate:none!important; opacity:1!important; transition:none!important; }
+  .motion-card:after { display:none; }
+  .motion-card *, .workspace button { animation-duration:.01ms!important; transition-duration:.01ms!important; }
+}
+
+.motion-card:is(.exp-file-card,.library-card,.release-card,.story-stage,.exp-spotlight) { overflow:clip; }
