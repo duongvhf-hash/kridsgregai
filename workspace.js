@@ -361,8 +361,8 @@
   window.addEventListener("popstate", () => showRoute(routeFromLocation(), false));
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); root.classList.remove("mobile-open"); } });
   function setupShowcase() {
-    const home = $("homeScreen"), hero = home.querySelector(".studio-hero");
-    const art = hero.querySelector(".studio-sculpture");
+    const home = $("homeScreen"), hero = home.querySelector(".prism-hero");
+    const art = hero.querySelector(".prism-art");
     const progress = home.querySelector(".showcase-progress span");
     const tabs = [...home.querySelectorAll("[data-cap]")];
     function selectTab(tab, focus = false) {
@@ -446,6 +446,13 @@
     window.addEventListener("hashchange", () => showRoute(routeFromLocation(), false));
   }
   setupShowcase();
+  document.querySelectorAll("[data-release-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.releaseFilter;
+      document.querySelectorAll("[data-release-filter]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      document.querySelectorAll("[data-release]").forEach(card => { card.hidden = filter !== "all" && card.dataset.release !== filter; });
+    });
+  });
   applyPrefs();
   (async () => {
     await openDatabase();

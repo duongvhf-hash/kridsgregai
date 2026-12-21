@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="legacy.css?v=typewriter1">
   <link rel="stylesheet" href="workspace.css?v=typewriter1">
   <link rel="stylesheet" href="studio.css?v=studio1">
+  <link rel="stylesheet" href="prism.css?v=2">
 </head>
 <body>
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -65,29 +66,53 @@
         <section id="homeScreen" class="view home-view studio-home">
           <div class="showcase-progress" aria-hidden="true"><span></span></div>
           <div class="studio-container">
-            <div class="studio-hero">
-              <div class="studio-hero-grid" aria-hidden="true"></div>
-              <div class="studio-hero-copy">
-                <div class="studio-kicker"><span class="studio-spark">&#10022;</span> GREG AI <i></i> WORKSPACE</div>
-                <h1>Ideas take<br><em>shape.</em></h1>
-                <p>Think, write, and build alongside Greg in a workspace made for your ideas.</p>
-                <div class="studio-actions">
-                  <a class="studio-primary" href="chat" data-route="chat">Start a conversation <span aria-hidden="true">&#8599;</span></a>
-                  <a class="studio-text-link" href="explore" data-route="explore">Explore models <span aria-hidden="true">&#8594;</span></a>
-                </div>
-              </div>
-              <div class="studio-sculpture" aria-hidden="true">
-                <div class="sculpture-halo"></div>
-                <div class="sculpture-orbit orbit-a"></div><div class="sculpture-orbit orbit-b"></div>
-                <img src="media/greg-studio-knot.webp" alt="" decoding="async" fetchpriority="high">
-                <span class="sculpture-cross cross-a">+</span><span class="sculpture-cross cross-b">+</span>
-              </div>
-              <div class="studio-hero-meta" aria-hidden="true"><span>GREG / VISUAL STUDY</span><span>01 &nbsp; / &nbsp; 03</span></div>
-            </div>
+<div class="prism-hero">
+  <div class="prism-atmosphere" aria-hidden="true"></div>
+  <div class="prism-copy">
+    <div class="prism-eyebrow"><span class="prism-dot"></span> GREG AI <i></i> YOUR WORKSPACE</div>
+    <h1>Make room<br>for <em>ideas.</em></h1>
+    <p>Explore questions, create documents, and build with Greg in one thoughtful workspace.</p>
+    <div class="prism-actions">
+      <a class="prism-button" href="chat" data-route="chat">Start a chat <span>↗</span></a>
+      <a class="prism-link" href="explore" data-route="explore">Explore models <span>→</span></a>
+    </div>
+  </div>
+  <div class="prism-art" aria-hidden="true">
+    <svg viewBox="0 0 500 440" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="glass-body" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#fbffff"/><stop offset=".14" stop-color="#a5c5ff"/>
+          <stop offset=".32" stop-color="#7777df"/><stop offset=".49" stop-color="#d1a6f5"/>
+          <stop offset=".66" stop-color="#fff0dd"/><stop offset=".82" stop-color="#b0a5f1"/><stop offset="1" stop-color="#647ac4"/>
+        </linearGradient>
+        <linearGradient id="glass-edge" x1="0" y1="0" x2="1" y2=".8">
+          <stop stop-color="white"/><stop offset=".4" stop-color="#c0d7ff"/><stop offset=".7" stop-color="#fff1dc"/><stop offset="1" stop-color="#a395eb"/>
+        </linearGradient>
+        <filter id="glass-shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="16"/></filter>
+        <path id="ribbon-path" d="M110 259 C69 193 123 92 214 86 C308 78 383 145 372 225 C359 312 259 360 183 319 C115 282 157 209 229 181 C301 151 398 155 411 224 C425 299 334 357 259 343"/>
+      </defs>
+      <g class="prism-orbits" fill="none" stroke="#ffffff" stroke-opacity=".55">
+        <ellipse cx="255" cy="224" rx="218" ry="151" transform="rotate(-23 255 224)"/>
+        <ellipse cx="255" cy="224" rx="203" ry="170" transform="rotate(34 255 224)" stroke-dasharray="3 7"/>
+      </g>
+      <g class="prism-ribbon" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#ribbon-path" stroke="#5655a5" stroke-width="65" opacity=".28" transform="translate(0 20)" filter="url(#glass-shadow)"/>
+        <use href="#ribbon-path" stroke="url(#glass-edge)" stroke-width="61"/>
+        <use href="#ribbon-path" stroke="url(#glass-body)" stroke-width="56"/>
+        <use href="#ribbon-path" stroke="#fff" stroke-width="3" opacity=".65" transform="translate(-5 -20)"/>
+        <use href="#ribbon-path" stroke="#6868b4" stroke-width="2" opacity=".4" transform="translate(4 22)"/>
+      </g>
+      <g fill="#fff" opacity=".85"><circle cx="72" cy="152" r="3"/><circle cx="435" cy="292" r="3"/><path d="M384 75l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></g>
+    </svg>
+    <div class="prism-float-label"><span>✦</span> IDEA STUDIO <b>01</b></div>
+  </div>
+  <div class="prism-hero-footer" aria-hidden="true"><span>GREG / CREATIVE WORKSPACE</span><span>SCROLL TO DISCOVER ↓</span></div>
+</div>
+
             <section class="studio-capabilities studio-reveal">
               <div class="studio-section-heading">
-                <div><div class="studio-label"><b>01</b> / WORKSPACE</div><h2>From question to creation.</h2></div>
-                <p>Explore a few ways to work with Greg. Select a capability to see it in action.</p>
+                <div><div class="studio-label"><b>01</b> / WORKSPACE</div><h2>A workspace for your ideas.</h2></div>
+                <p>See how Greg can help with questions, code, and documents. Select a preview to explore.</p>
               </div>
               <div class="studio-preview">
                 <div class="studio-tabs" role="tablist" aria-label="Workspace capabilities">
@@ -161,8 +186,8 @@
         <section id="exploreScreen" class="view explore-view" style="display:none">
           <div class="explore-index studio-library" data-explore-page="explore">
             <div class="library-heading">
-              <div><div class="studio-label"><b>G</b> / MODEL LIBRARY</div><h1>Explore Greg.</h1></div>
-              <p>Meet the models in your workspace. Open a study to see its capabilities and examples.</p>
+              <div><div class="studio-label"><b>G</b> / MODEL LIBRARY</div><h1>Model studio.</h1></div>
+              <p>Discover the models in your workspace and explore their capabilities and previews.</p>
             </div>
             <a class="library-feature" href="explore/llm" data-route="explore/llm">
               <div class="library-feature-copy">
@@ -243,10 +268,20 @@
         </section>
 
         <section id="updatesScreen" class="view updates-view" style="display:none">
-          <div class="updates-inner">
-            <div class="eyebrow">CHANGELOG</div><h1>Updates</h1>
-            <p class="muted">A look at the latest workspace improvements.</p>
-            <article class="update-card"><span class="update-tag">Workspace</span><h2>A new home for Greg</h2><p>Organize conversations, personalize your workspace, and stop a response whenever you need to.</p></article>
+          <div class="release-page">
+            <div class="release-heading"><div class="studio-label"><b>G</b> / RELEASE NOTES</div>
+              <h1>What’s new.</h1><p>Follow the latest improvements to your Greg workspace.</p></div>
+            <div class="release-filter" role="group" aria-label="Filter updates">
+              <button type="button" data-release-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-release-filter="workspace" aria-pressed="false">Workspace</button>
+              <button type="button" data-release-filter="chat" aria-pressed="false">Chat</button>
+              <button type="button" data-release-filter="models" aria-pressed="false">Models</button>
+            </div>
+            <div class="release-timeline">
+              <article class="release-card" data-release="workspace"><span class="release-tag">Workspace</span><h2>A refreshed workspace</h2><p>Home and Model Studio bring previews, glass surfaces, and smoother transitions into a unified layout.</p></article>
+              <article class="release-card" data-release="chat"><span class="release-tag">Chat</span><h2>Conversation controls</h2><p>Rename or remove conversations, edit messages, and stop a response while Greg is generating it.</p></article>
+              <article class="release-card" data-release="models"><span class="release-tag">Models</span><h2>Model previews</h2><p>Explore Greg LLM and browse image and video examples. Image generation is not released yet and video generation is coming soon.</p></article>
+            </div>
           </div>
         </section>
       </main>
@@ -267,6 +302,6 @@
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="script.js?v=typewriter1" defer></script>
-  <script src="workspace.js?v=studio1" defer></script>
+  <script src="workspace.js?v=prism1" defer></script>
 </body>
 </html>
