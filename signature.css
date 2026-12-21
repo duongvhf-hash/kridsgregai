@@ -1,0 +1,104 @@
+.experience.studio-home .studio-container { width:100%; max-width:none; padding:0; }
+.experience.studio-home .studio-container > :not(.signature-stage) {
+  margin-left:clamp(20px,3vw,56px); margin-right:clamp(20px,3vw,56px);
+}
+.experience .signature-stage.prism-hero {
+  display:block; min-height:clamp(520px,calc(100dvh - 74px),850px);
+  padding:clamp(32px,5vw,90px); border:0; border-radius:0; overflow:hidden;
+  background:radial-gradient(ellipse at 75% 42%,#3e5636 0%,#1c2d22 34%,transparent 65%),
+    linear-gradient(135deg,#111b17,#111914 70%,#202b1c);
+  box-shadow:none; color:#f5f6e9;
+}
+.signature-stage:before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(90deg,#d5f4af0c 0 1px,transparent 1px 64px),
+    repeating-linear-gradient(0deg,#d5f4af0a 0 1px,transparent 1px 64px);
+  mask-image:linear-gradient(90deg,transparent,#000 65%);
+}
+.experience .signature-stage .prism-atmosphere { opacity:.4; }
+.experience .signature-stage .prism-copy {
+  position:relative; z-index:4; width:52%; padding-top:clamp(25px,7vh,90px);
+  pointer-events:none;
+}
+.signature-stage .prism-copy a { pointer-events:auto; }
+.experience .signature-stage .prism-copy h1 {
+  font-family:Arial,Helvetica,sans-serif; font-size:clamp(68px,8.3vw,150px);
+  font-weight:650; line-height:.88; letter-spacing:-.085em; margin:30px 0 24px;
+}
+.experience .signature-stage .prism-copy h1 em {
+  font-family:inherit; font-style:normal; font-weight:650; color:#c7f568;
+  background:none; -webkit-text-fill-color:currentColor;
+}
+.experience .signature-stage .prism-eyebrow { color:#b8c5ae; letter-spacing:.19em; }
+.experience .signature-stage .prism-dot { background:#c7f568; box-shadow:0 0 18px #b4f25c99; }
+.experience .signature-stage .prism-copy p { color:#c0cbb9; max-width:350px; font-size:clamp(16px,1.45vw,23px); }
+.experience .signature-stage .prism-button {
+  color:#162016; background:#c7f568; border:1px solid #d6ff89; border-radius:100px;
+  box-shadow:0 0 30px #b3f15725; padding:15px 21px;
+}
+.experience .signature-stage .prism-link { color:#e2f2d1; }
+.experience .signature-stage .prism-art.live-ready {
+  position:absolute; width:62%; height:84%; max-width:none; max-height:none;
+  top:5%; right:-1%; aspect-ratio:auto; z-index:2; cursor:grab;
+  background:radial-gradient(ellipse at center,#8ab65a26,transparent 65%);
+}
+.experience .signature-stage .prism-art:not(.live-ready) {
+  position:absolute; width:55%; right:1%; top:10%; z-index:2;
+}
+.experience .signature-stage .prism-art.live-ready:before {
+  inset:7%; background:repeating-radial-gradient(ellipse at center,transparent 0 38px,#c7f56817 39px 40px,transparent 41px 66px);
+}
+.experience .signature-stage .prism-art.live-ready:after { border-color:#bce48444; }
+.signature-stage .scene-controls {
+  color:#dcebcf; background:#23352bd9; border-color:#b8da8a55; bottom:3%;
+}
+.signature-stage .scene-controls button { border-color:#b8da8a55; }
+.form-selector {
+  position:absolute; z-index:5; bottom:55px; left:clamp(32px,5vw,90px);
+  display:flex; align-items:center; gap:14px; color:#bac9ad;
+}
+.form-caption { font:700 9px monospace; letter-spacing:.16em; }
+.form-selector [role=group] { display:flex; gap:5px; }
+.form-selector button {
+  padding:8px 11px; border:1px solid #b5d68b40; border-radius:100px; background:#b5d68b0b;
+  color:#c1d0b7; font:600 11px system-ui; cursor:pointer;
+  transition:background .25s,color .25s,transform .3s cubic-bezier(.22,1,.36,1);
+}
+.form-selector button[aria-pressed=true] { color:#192313; background:#c7f568; border-color:#c7f568; }
+.form-selector button:hover { transform:translateY(-2px); }
+.experience .signature-stage .prism-hero-footer {
+  left:clamp(32px,5vw,90px); right:clamp(22px,3vw,56px); bottom:17px; color:#aabd9f;
+}
+.experience .story-stage,.experience .exp-spotlight,.experience .release-heading { border-radius:8px; }
+.experience .story-heading h2,.experience .library-heading h1,.experience .release-heading h1 {
+  font-family:Arial,Helvetica,sans-serif; font-weight:650; letter-spacing:-.075em;
+}
+.experience .story-display { min-height:310px; }
+.experience .exp-spotlight {
+  background:radial-gradient(ellipse at 75% 35%,#4a6241,#233326 45%,#17231b);
+  border-color:#66825377;
+}
+.experience .spot-art.live-ready { background:radial-gradient(ellipse,#b4e66a24,transparent 70%); border-color:#b6d39b33; }
+.experience .exp-model-nav button[aria-pressed=true],.experience .release-filter button[aria-pressed=true] {
+  background:#344d26; border-color:#567d34; color:#e1ffae;
+}
+.experience .release-heading { background:radial-gradient(ellipse at 80% 45%,#4d643d,#223123 40%,#17231b 80%); }
+.experience .release-heading h1 { color:#f0f8e6; }
+.experience .release-heading p,.experience .release-heading .studio-label { color:#c2d2b9; }
+@media(max-width:950px) {
+  .experience .signature-stage .prism-copy h1 { font-size:clamp(58px,8vw,95px); }
+}
+@media(max-width:760px) {
+  .experience .signature-stage.prism-hero { min-height:620px; padding:26px 24px; }
+  .experience .signature-stage .prism-copy { width:100%; padding-top:0; }
+  .experience .signature-stage .prism-copy h1 { font-size:clamp(62px,14vw,100px); margin:18px 0; }
+  .experience .signature-stage .prism-art.live-ready,.experience .signature-stage .prism-art:not(.live-ready) {
+    top:auto; bottom:64px; right:5%; width:90%; height:42%;
+  }
+  .form-selector { left:24px; bottom:23px; gap:8px; }
+  .form-caption { display:none; }
+  .experience .signature-stage .prism-hero-footer { display:none; }
+  .signature-stage .scene-controls { bottom:-3%; }
+}
+
+.signature-stage:has(.prism-art:not(.live-ready)) .form-selector { display:none; }

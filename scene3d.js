@@ -25,7 +25,7 @@
     uniform float time;
     uniform float tint;
     void main() {
-      vec3 N=normalize(n), V=normalize(vec3(0.,0.,4.8)-p);
+      vec3 N=normalize(n)*(gl_FrontFacing ? 1. : -1.), V=normalize(vec3(0.,0.,4.8)-p);
       vec3 R=reflect(-V,N);
       float fres=pow(1.-max(dot(N,V),0.),3.);
       float bands=sin(R.y*13.+R.x*4.)*.5+.5;
@@ -38,6 +38,12 @@
       c*=.62+.38*max(dot(N,normalize(vec3(-.5,.8,1.))),0.);
       c+=vec3(.75,.86,1.)*soft*1.25+vec3(.8,.75,1.)*strip*.85;
       c+=vec3(1.,.65,.49)*strip2*.8+fres*vec3(.27,.25,.49);
+      if(tint>1.5) {
+        vec3 metal=mix(vec3(.10,.15,.13),vec3(.68,.78,.62),bands*.65+fres*.35);
+        metal+=vec3(.78,.98,.30)*strip*1.25+vec3(.9,1.,.78)*soft*1.4;
+        metal+=vec3(.40,.83,.19)*strip2+fres*vec3(.3,.48,.15);
+        c=metal;
+      }
       gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.82)),1.);
     }`;
   const TAU=Math.PI*2;
@@ -45,27 +51,37 @@
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const unit=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l);};
   function geometry(kind) {
-    const N=192,M=48, pos=[], norm=[], idx=[];
-    function center(t) {
-      if(kind==="image") return [1.04*Math.cos(t),1.04*Math.sin(t),.22*Math.sin(3*t)];
-      if(kind==="video") return [1.02*Math.cos(t),1.02*Math.sin(t),.44*Math.sin(2*t)];
-      const r=1.0+.39*Math.cos(3*t);
-      return [r*Math.cos(2*t),r*Math.sin(2*t),.39*Math.sin(3*t)];
-    }
-    for(let i=0;i<N;i++){
-      const t=i/N*TAU,c=center(t),T=unit(sub(center(t+.001),center(t-.001)));
-      const U=unit(cross(T,[0,0,1])), V=unit(cross(T,U));
-      for(let j=0;j<M;j++){
-        const a=j/M*TAU;
-        const n=U.map((v,k)=>v*Math.cos(a)+V[k]*Math.sin(a));
-        const rib=1+.018*Math.cos(18*a+3*t);
-        const radius=(kind==="image" ? .30 : kind==="video" ? .25 : .23)*rib;
-        pos.push(...c.map((v,k)=>v+n[k]*radius));
-        const tangent=U.map((v,k)=>-v*Math.sin(a)+V[k]*Math.cos(a));
-        norm.push(...unit(n.map((v,k)=>v+.12*Math.sin(18*a+3*t)*tangent[k])));
-        const x=i*M+j,y=((i+1)%N)*M+j,z=((i+1)%N)*M+(j+1)%M,w=i*M+(j+1)%M;
-        idx.push(x,y,w,y,z,w);
+    const N=256,M=96,pos=[],norm=[],idx=[];
+    const add=(a,b)=>a.map((v,i)=>v+b[i]);
+    const mul=(a,k)=>a.map(v=>v*k);
+    function surface(t,a) {
+      const ribbon=kind==="ribbon";
+      const r=ribbon ? 1.03+.18*Math.cos(3*t) : 1.0+.39*Math.cos(3*t);
+      const z=ribbon ? .32*Math.sin(3*t) : .39*Math.sin(3*t);
+      if(!ribbon) {
+        const c=kind==="image" || kind==="video" ? [1.04*Math.cos(t),1.04*Math.sin(t),.32*Math.sin(2*t)] : [r*Math.cos(2*t),r*Math.sin(2*t),z];
+        const dt=.001, r2=1+.39*Math.cos(3*(t+dt));
+        const T=unit(kind==="image" || kind==="video" ? [-Math.sin(t),Math.cos(t),.64*Math.cos(2*t)] :
+          [r2*Math.cos(2*(t+dt))-r*Math.cos(2*t),r2*Math.sin(2*(t+dt))-r*Math.sin(2*t),.39*Math.sin(3*(t+dt))-z]);
+        const U=unit(cross(T,[0,0,1])),V=unit(cross(T,U));
+        return add(c,add(mul(U,.24*Math.cos(a)),mul(V,.24*Math.sin(a))));
       }
+      const twist=2*t+.35*Math.sin(3*t);
+      const radial=[Math.cos(t),Math.sin(t),0], up=[0,0,1];
+      const wide=add(mul(radial,Math.cos(twist)),mul(up,Math.sin(twist)));
+      const thin=add(mul(radial,-Math.sin(twist)),mul(up,Math.cos(twist)));
+      const c=[r*Math.cos(t),r*Math.sin(t),z];
+      const groove=1+.003*Math.cos(12*a+3*t);
+      return add(c,add(mul(wide,.43*Math.cos(a)*groove),mul(thin,.075*Math.sin(a)*groove)));
+    }
+    for(let i=0;i<N;i++) for(let j=0;j<M;j++) {
+      const t=i/N*TAU,a=j/M*TAU;
+      const p=surface(t,a);
+      const dt=sub(surface(t+.0005,a),surface(t-.0005,a));
+      const da=sub(surface(t,a+.0005),surface(t,a-.0005));
+      pos.push(...p); norm.push(...unit(cross(dt,da)));
+      const x=i*M+j,y=((i+1)%N)*M+j,z=((i+1)%N)*M+(j+1)%M,w=i*M+(j+1)%M;
+      idx.push(x,y,w,y,z,w);
     }
     return {pos:new Float32Array(pos),norm:new Float32Array(norm),idx:new Uint16Array(idx)};
   }
@@ -108,7 +124,7 @@
       if(lost) return;
       gl.viewport(0,0,canvas.width,canvas.height); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program);
-      gl.uniform2f(rot,x,y); gl.uniform1f(aspect,canvas.width/canvas.height); gl.uniform1f(tint,kind==="image"?1:0);
+      gl.uniform2f(rot,x,y); gl.uniform1f(aspect,canvas.width/canvas.height); gl.uniform1f(tint,interactive?2:kind==="image"?1:0);
       gl.drawElements(gl.TRIANGLES,mesh.idx.length,gl.UNSIGNED_SHORT,0);
     }
     function tick(now) {
@@ -138,8 +154,8 @@
       canvas.remove(); host.querySelector(".scene-controls")?.remove(); host.classList.remove("live-ready");
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-    canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();lost=true;host.classList.remove("live-ready");});
-    canvas.addEventListener("webglcontextrestored",()=>{canvas.remove();host.classList.remove("live-ready");mount(host,kind,interactive);});
+    canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();lost=true;if(canvas.isConnected) host.classList.remove("live-ready");});
+    canvas.addEventListener("webglcontextrestored",()=>{if(!canvas.isConnected)return;canvas.remove();host.classList.remove("live-ready");mount(host,kind,interactive);});
     if(interactive) {
       const scrollView=document.getElementById("homeScreen");
       let priorScroll=scrollView?.scrollTop || 0;
@@ -177,7 +193,13 @@
     }
   }
   const hero=document.querySelector(".experience-hero .prism-art");
-  if(hero) mount(hero,"language",true);
+  if(hero) {
+    mount(hero,"ribbon",true);
+    hero.addEventListener("greg:form",event=>{
+      hero._disposeScene?.();
+      mount(hero,event.detail,true);
+    });
+  }
   const spotlight=document.querySelector(".exp-spotlight");
   if(spotlight) {
     const update=()=>{
