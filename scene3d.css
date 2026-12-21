@@ -1,0 +1,48 @@
+.experience .prism-art.live-ready {
+  background:radial-gradient(ellipse at 50% 48%,#8d7fe54d,transparent 65%);
+  filter:none; translate:none; isolation:isolate; cursor:grab;
+}
+.experience .prism-art.live-ready:active { cursor:grabbing; }
+.live-scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; }
+.live-scene:focus-visible { outline:2px solid #c5b7ff; outline-offset:-8px; border-radius:24px; }
+.prism-art.live-ready .prism-float-label { display:none; }
+.scene-controls {
+  position:absolute; z-index:3; bottom:5%; left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:5px; padding:5px 7px 5px 13px; white-space:nowrap;
+  color:#e9e2ff; background:#39345fbb; border:1px solid #c6baff55; border-radius:100px;
+  box-shadow:0 8px 22px #17132b36;
+}
+.scene-controls span { font-size:11px; letter-spacing:.04em; margin-right:3px; }
+.scene-controls button {
+  display:grid; place-items:center; width:28px; height:28px; border:1px solid #d9d0ff42;
+  border-radius:50%; background:#ffffff16; color:inherit; cursor:pointer; font-size:15px;
+}
+.scene-controls button:hover { background:#ffffff35; }
+.spot-art.live-ready > :not(.live-scene) { display:none; }
+.spot-art.live-ready { height:clamp(220px,25vw,400px); background:radial-gradient(ellipse,#8778d966,#38305c44 70%); }
+.experience .prism-hero.experience-hero {
+  min-height:clamp(440px,42vw,690px);
+  background:radial-gradient(ellipse at 76% 43%,#6558ad 0%,#353764 34%,transparent 64%),
+    radial-gradient(ellipse at 5% 100%,#26345c,transparent 48%),#14172e;
+}
+.experience .prism-art.live-ready:after { inset:12% 1%; opacity:.65; }
+.experience .prism-art.live-ready:before {
+  inset:5%; background:repeating-radial-gradient(ellipse at center,transparent 0 31px,#cbbaff16 32px 33px,transparent 34px 54px);
+}
+.experience .release-heading {
+  background:radial-gradient(ellipse at 80% 45%,#5c5196,#2d2b50 38%,#191d37 75%);
+  color:#f5f1ff; min-height:210px; display:flex; flex-direction:column; justify-content:center;
+}
+.experience .release-heading:after { display:none; }
+.experience .release-heading p,.experience .release-heading .studio-label { color:#d0c8ea; }
+.release-scene {
+  position:absolute; right:2%; top:0; height:100%; width:38%; pointer-events:none;
+  background:radial-gradient(ellipse,#9782e64d,transparent 70%);
+}
+.experience .release-heading > :not(.release-scene) { position:relative; z-index:1; max-width:65%; }
+@media(max-width:760px) {
+  .experience .prism-hero.experience-hero { min-height:0; }
+  .scene-controls { bottom:0; }
+  .scene-controls span { font-size:10px; }
+  .release-scene { width:30%; opacity:.75; }
+}
